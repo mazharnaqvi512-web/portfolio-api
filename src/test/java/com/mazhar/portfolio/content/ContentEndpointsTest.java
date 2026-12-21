@@ -27,7 +27,7 @@ class ContentEndpointsTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.name", is("Syed Mazhar Hussain")))
             .andExpect(jsonPath("$.data.role", is("Senior Angular Developer")))
-            .andExpect(jsonPath("$.data.yearsOfExperience", is(5)));
+            .andExpect(jsonPath("$.data.yearsOfExperience", is(6)));
     }
 
     @Test
