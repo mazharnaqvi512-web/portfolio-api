@@ -28,7 +28,7 @@ Set these in the host's dashboard, never in a file you commit.
 | `SPRING_DATASOURCE_URL` | **yes** | JDBC URL of the database, e.g. `jdbc:postgresql://HOST:5432/DATABASE`. The app refuses to start without it |
 | `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | if the database needs them | Database login |
 | `PORT` | set by the host | The port to listen on; defaults to 8080 |
-| `CORS_ALLOWED_ORIGINS` | **yes** | The site's exact origin, e.g. `https://syed-mazhar-hussain.netlify.app` (scheme and host, no trailing slash; comma-separated for several). Without it the browser blocks every call from the site |
+| `CORS_ALLOWED_ORIGINS` | **yes** | The site's exact origin, e.g. `https://syedmazhar.com` (scheme and host, no trailing slash; comma-separated for several). Without it the browser blocks every call from the site |
 | `FORWARD_HEADERS_STRATEGY` | **yes, on a host** | `native`. See "Rate limiting behind a proxy" |
 | `ANTHROPIC_API_KEY` | optional | Turns the AI assistant on; without it `/api/ai/chat` answers 503 |
 | `CONTACT_NOTIFY_TO`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | optional | Emails each contact message to you; see the README, "Email notifications" |
@@ -36,6 +36,10 @@ Set these in the host's dashboard, never in a file you commit.
 The rest (`ai.*`, `contact.*`, `request.*`) have defaults in `application.properties`; override them the same way with environment variables (`AI_DAILY_CAP=50`, `AI_ANTHROPIC_MODEL=claude-haiku-5-5`, `AI_ANTHROPIC_MAX_RETRIES=1`, and so on). (Setting `AI_RATE_LIMIT_MAX_REQUESTS=2` was checked to take effect this way on the real jar.)
 
 **SMTP over TLS.** The mail settings require STARTTLS and check the server's certificate host name, so the password is never sent unencrypted. That fits port 587 (Gmail and most providers). A provider that only offers port 465 (implicit TLS) needs `SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE=true`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=false` and `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED=false` (how Spring turns these variable names into mail properties has not been tested here, so confirm with a test message). A plain-text relay without TLS is deliberately not supported.
+
+## How much memory it needs
+
+Measured on the real jar (Windows working set, so Linux numbers will differ a little): about **290 to 345 MB** for the whole process after startup and 90 requests, even with the heap limited to 128 MB; startup takes roughly 17 to 26 seconds on a laptop. That makes **256 MB hosts too small** and 512 MB hosts workable but tight (and a database on the same machine needs its own memory on top). 1 GB is comfortable. The image's JVM options (`-XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k`) are chosen for this; if you run the jar yourself on a small machine, set a heap limit such as `-Xmx256m` rather than letting the JVM size itself.
 
 ## The database
 
