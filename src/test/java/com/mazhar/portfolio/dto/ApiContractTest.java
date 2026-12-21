@@ -32,7 +32,7 @@ class ApiContractTest {
         return new ProjectDto(
             "Fleet Tracker", "fleet-tracker", "Tracks fleets.", "fleet-management", List.of("Angular"),
             "Lead Developer", "Web App", "Logistics", null, true, List.of("angular", "enterprise"),
-            null, null, null, null, null, null, null, null, null, null, null, null, null, null
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null
         );
     }
 
@@ -51,7 +51,7 @@ class ApiContractTest {
         JsonNode json = objectMapper.valueToTree(minimalProject());
 
         for (String optionalKey : List.of("thumbnail", "liveDemoUrl", "githubUrl", "caseStudySlug", "videoUrl",
-                "overview", "problem", "solution", "keyFeatures", "architecture", "technicalChallenges",
+                "overview", "problem", "solution", "keyFeatures", "technicalHighlights", "architecture", "technicalChallenges",
                 "performanceNotes", "results", "lessonsLearned", "screenshots")) {
             assertThat(json.has(optionalKey)).as("optional Project key '%s' should be omitted when unset", optionalKey).isFalse();
         }
@@ -61,7 +61,7 @@ class ApiContractTest {
     void projectScreenshotsSerializeWithTheAngularFieldNames() {
         ProjectDto project = new ProjectDto(
             "P", "p", "d", "saas", List.of(), "r", "t", "b", null, false, List.of(),
-            null, null, null, null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null,
             List.of(new ProjectDto.ProjectScreenshotDto("/a.png", "Alt text", null))
         );
 

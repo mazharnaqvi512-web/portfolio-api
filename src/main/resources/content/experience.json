@@ -6,9 +6,10 @@
     "location": "Islamabad, Pakistan",
     "startDate": "2025-05",
     "endDate": null,
-    "description": "Leading frontend development of Meal Dynamics, an enterprise-scale food service management platform built with Angular 17+, TypeScript, Angular Material, PrimeNG and SCSS.",
+    "description": "Leading frontend development of Meal Dynamics, an enterprise-scale food service management platform built with Angular 22, TypeScript, Angular Material, PrimeNG and SCSS.",
     "responsibilities": [
       "Design and implement reusable, modular components and custom directives to improve maintainability, scalability and development efficiency across the application.",
+      "Work on Angular 22 with standalone components, signals, Signal Forms, httpResource and zoneless change detection, with unit tests in Vitest.",
       "Integrate and consume RESTful APIs built with ASP.NET/.NET for reliable data exchange between frontend and backend.",
       "Collaborate with backend developers, QA engineers, UI/UX designers and business stakeholders to turn business requirements into scalable technical solutions.",
       "Use Claude AI and Cursor AI to speed up development, debugging, refactoring and documentation while keeping engineering standards high.",

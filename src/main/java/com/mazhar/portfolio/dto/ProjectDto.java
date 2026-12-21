@@ -32,6 +32,7 @@ public record ProjectDto(
     String problem,
     String solution,
     List<String> keyFeatures,
+    List<String> technicalHighlights,
     List<String> architecture,
     List<String> technicalChallenges,
     List<String> performanceNotes,

@@ -35,6 +35,9 @@ class PortfolioKnowledgeTest {
             if (project.liveDemoUrl() != null) {
                 assertThat(prompt).contains(project.liveDemoUrl());
             }
+            if (project.technicalHighlights() != null) {
+                project.technicalHighlights().forEach(highlight -> assertThat(prompt).contains(highlight));
+            }
         }
     }
 

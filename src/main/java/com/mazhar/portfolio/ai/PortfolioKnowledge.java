@@ -101,6 +101,9 @@ public class PortfolioKnowledge {
             if (project.keyFeatures() != null) {
                 appendList(out, "Key features", project.keyFeatures());
             }
+            if (project.technicalHighlights() != null) {
+                appendList(out, "Technical highlights", project.technicalHighlights());
+            }
             if (project.liveDemoUrl() != null) {
                 out.append("  Live site: ").append(project.liveDemoUrl()).append('\n');
             }
