@@ -135,7 +135,7 @@ class EmailContactNotifierTest {
 
     @Test
     void headerSafeTurnsControlCharactersIntoSpacesAndTrims() {
-        assertThat(EmailContactNotifier.headerSafe("  a\r\nb\tc  ")).isEqualTo("a b c");
-        assertThat(EmailContactNotifier.headerSafe(null)).isEmpty();
+        assertThat(ContactEmail.headerSafe("  a\r\nb\tc  ")).isEqualTo("a b c");
+        assertThat(ContactEmail.headerSafe(null)).isEmpty();
     }
 }

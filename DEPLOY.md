@@ -31,7 +31,7 @@ Set these in the host's dashboard, never in a file you commit.
 | `CORS_ALLOWED_ORIGINS` | **yes** | The site's exact origin, e.g. `https://syedmazhar.com` (scheme and host, no trailing slash; comma-separated for several). Without it the browser blocks every call from the site |
 | `FORWARD_HEADERS_STRATEGY` | **yes, on a host** | `native`. See "Rate limiting behind a proxy" |
 | `ANTHROPIC_API_KEY` | optional | Turns the AI assistant on; without it `/api/ai/chat` answers 503 |
-| `CONTACT_NOTIFY_TO`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | optional | Emails each contact message to you; see the README, "Email notifications" |
+| `CONTACT_NOTIFY_TO` plus `RESEND_API_KEY` (or `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`) | optional | Emails each contact message to you; see the README, "Email notifications". On Railway below the Pro plan outbound SMTP is blocked, so use `RESEND_API_KEY` |
 
 The rest (`ai.*`, `contact.*`, `request.*`) have defaults in `application.properties`; override them the same way with environment variables (`AI_DAILY_CAP=50`, `AI_ANTHROPIC_MODEL=claude-haiku-5-5`, `AI_ANTHROPIC_MAX_RETRIES=1`, and so on). (Setting `AI_RATE_LIMIT_MAX_REQUESTS=2` was checked to take effect this way on the real jar.)
 

@@ -106,23 +106,26 @@ Limits are kept in memory, per process — they reset on restart and aren't shar
 
 ### Email notifications
 
-Each stored message can be emailed to you. It is off until **both** a recipient and a mail server are configured, so the API runs fine without any mail account. Everything comes from environment variables (nothing secret lives in `application.properties`):
+Each stored message can be emailed to you. It is off until a recipient **and** a way to send are configured: a [Resend](https://resend.com) API key, or an SMTP server. So the API runs fine without any mail account. When both are set, Resend is used. Everything comes from environment variables (nothing secret lives in `application.properties`):
 
 | Variable | Meaning |
 |---|---|
 | `CONTACT_NOTIFY_TO` | Where the notification goes (your own address) |
-| `CONTACT_NOTIFY_FROM` | Sender; empty means the same as `CONTACT_NOTIFY_TO` (Gmail only accepts its own login account as sender) |
+| `RESEND_API_KEY` | Sends through Resend's HTTPS API. Use this where the host blocks outbound SMTP: **Railway does on its Free, Trial and Hobby plans** (SMTP needs Pro), so there SMTP times out on every message |
+| `CONTACT_NOTIFY_FROM` | Sender. Empty means Resend's test sender `onboarding@resend.dev` with Resend, or the same as `CONTACT_NOTIFY_TO` with SMTP (Gmail only accepts its own login account as sender) |
 | `MAIL_HOST`, `MAIL_PORT` | The SMTP server, e.g. `smtp.gmail.com` and `587` (STARTTLS) |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP login. For Gmail use an **app password** (needs 2-step verification), not your normal password |
 
+With Resend's test sender, Resend only delivers to the address the Resend account was created with, so `CONTACT_NOTIFY_TO` must be that address. To send from your own domain (e.g. `Portfolio <contact@syedmazhar.com>`), verify the domain in Resend (it gives you DNS records to add) and set `CONTACT_NOTIFY_FROM`.
+
 What it does and does not do:
 - The email is plain text, with the visitor's fields in the body, and `Reply-To` set to the visitor, so replying answers them directly.
-- It is sent from a background thread, **after** the message is stored. A mail problem never makes the visitor's request fail; it is logged by message id and exception type only (never names, emails or message text).
+- It is sent from a background thread, **after** the message is stored. A mail problem never makes the visitor's request fail; it is logged by message id and exception type only, plus the HTTP status for Resend (never names, emails or message text). A Resend status of 401 or 403 usually means a wrong key, or a recipient or sender Resend does not allow yet.
 - Anything the visitor typed is untrusted. Control characters are stripped before they reach the subject, the visitor's address is only used as `Reply-To` if it parses strictly, and the body is never HTML. (JavaMail already neutralises line breaks in subjects; this is a second layer.) Spam caught by the honeypot is neither stored nor emailed.
-- The SMTP timeouts are 5 seconds, so a stuck mail server cannot hang a thread.
+- The SMTP and Resend timeouts are 5 seconds, so a stuck mail provider cannot hang a thread.
 - The connection must use STARTTLS (`starttls.required`) and the server's certificate must match its host (`ssl.checkserveridentity`). Without "required", JavaMail quietly carries on unencrypted when STARTTLS is missing, and the SMTP password would travel in clear text. Port 587 works as configured; port 465 (implicit TLS) needs different settings, see DEPLOY.md.
 - Mail is sent from one background thread that the notifier owns. On a graceful shutdown it finishes the notifications still queued (up to 15 seconds), so a redeploy does not drop a visitor's message email. Because the thread is not an `Executor` bean, Spring Boot keeps its own default task executor.
-- Tests send real mail to an in-process SMTP server (GreenMail), so they need no account.
+- Tests send real mail to an in-process SMTP server (GreenMail) and real HTTP requests to a local fake of Resend's API, so they need no account.
 
 ### Storage
 

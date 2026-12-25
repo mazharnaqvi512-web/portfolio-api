@@ -46,7 +46,7 @@ class NotificationConfigTest {
     }
 
     private ContactNotifier notifier(JavaMailSender sender, String to, String from, String host) {
-        ContactNotifier notifier = config.contactNotifier(provider(sender), to, from, host);
+        ContactNotifier notifier = config.contactNotifier(provider(sender), to, from, host, "", ResendMailTransport.DEFAULT_BASE_URL);
         if (notifier instanceof AutoCloseable closeable) {
             toClose.add(closeable);
         }
@@ -85,5 +85,58 @@ class NotificationConfigTest {
 
         assertThat(greenMail.waitForIncomingEmail(5000, 1)).isTrue();
         assertThat(greenMail.getReceivedMessages()[0].getFrom()[0].toString()).isEqualTo("owner@portfolio.test");
+    }
+
+    private ContactNotifier resendNotifier(JavaMailSender sender, String to, String from, String host, String apiKey, String baseUrl) {
+        ContactNotifier notifier = config.contactNotifier(provider(sender), to, from, host, apiKey, baseUrl);
+        if (notifier instanceof AutoCloseable closeable) {
+            toClose.add(closeable);
+        }
+        return notifier;
+    }
+
+    @Test
+    void aResendKeyAloneTurnsItOnWithoutAnyMailServer() {
+        ContactNotifier notifier = resendNotifier(null, "owner@portfolio.test", "", "", "re_test_key", ResendMailTransport.DEFAULT_BASE_URL);
+
+        assertThat(notifier).isInstanceOf(EmailContactNotifier.class);
+        assertThat(((EmailContactNotifier) notifier).transport()).isInstanceOf(ResendMailTransport.class);
+    }
+
+    @Test
+    void aResendKeyStillNeedsARecipient() {
+        assertThat(resendNotifier(null, "", "", "", "re_test_key", ResendMailTransport.DEFAULT_BASE_URL))
+            .isInstanceOf(NoopContactNotifier.class);
+    }
+
+    @Test
+    void resendIsUsedInsteadOfSmtpWhenBothAreConfigured() throws Exception {
+        try (FakeResendServer resend = new FakeResendServer()) {
+            ContactNotifier notifier = resendNotifier(
+                senderOnGreenMail(), "owner@portfolio.test", "", "localhost", "re_test_key", resend.baseUrl());
+
+            notifier.newMessage(new ContactMessage(
+                "Jane Doe", "jane@example.com", null, "Hello",
+                "A message that is definitely long enough to pass validation.", null, null, null));
+
+            FakeResendServer.Request request = resend.awaitOnlyRequest();
+            assertThat(request.body().get("to").get(0).asText()).isEqualTo("owner@portfolio.test");
+            assertThat(greenMail.getReceivedMessages()).as("nothing went over SMTP").isEmpty();
+        }
+    }
+
+    @Test
+    void withResendAndNoSenderConfiguredItUsesResendsTestSenderNotTheOwnersAddress() {
+        ContactNotifier notifier = resendNotifier(null, "owner@portfolio.test", "", "", "re_test_key", ResendMailTransport.DEFAULT_BASE_URL);
+
+        assertThat(((EmailContactNotifier) notifier).from()).isEqualTo("Portfolio <onboarding@resend.dev>");
+    }
+
+    @Test
+    void withResendAConfiguredSenderIsKept() {
+        ContactNotifier notifier = resendNotifier(
+            null, "owner@portfolio.test", "Portfolio <contact@portfolio.test>", "", "re_test_key", ResendMailTransport.DEFAULT_BASE_URL);
+
+        assertThat(((EmailContactNotifier) notifier).from()).isEqualTo("Portfolio <contact@portfolio.test>");
     }
 }
