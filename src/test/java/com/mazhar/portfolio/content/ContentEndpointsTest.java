@@ -47,7 +47,9 @@ class ContentEndpointsTest {
     void omitsOptionalProjectFieldsThatAreUnsetButSendsTheOnesThatAreSet() throws Exception {
         mockMvc.perform(get("/api/projects/meal-dynamics"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.liveDemoUrl").doesNotExist())
+            .andExpect(jsonPath("$.data.liveDemoUrl", is("https://app.mealdynamics.com/")))
+            .andExpect(jsonPath("$.data.problem").exists())
+            .andExpect(jsonPath("$.data.githubUrl").doesNotExist())
             .andExpect(jsonPath("$.data.thumbnail").doesNotExist());
 
         mockMvc.perform(get("/api/projects/tabib-group"))

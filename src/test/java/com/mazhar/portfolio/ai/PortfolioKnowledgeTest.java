@@ -42,6 +42,31 @@ class PortfolioKnowledgeTest {
     }
 
     @Test
+    void containsEachProjectsCaseStudyWhereOneIsWritten() {
+        List<ProjectDto> projects = loader.loadList("projects.json", ProjectDto.class);
+
+        assertThat(projects).anyMatch(project -> project.problem() != null);
+        for (ProjectDto project : projects) {
+            for (String text : new String[] {project.problem(), project.solution()}) {
+                if (text != null) {
+                    assertThat(prompt).contains(text);
+                }
+            }
+            for (List<String> items : List.of(
+                    nullToEmpty(project.architecture()),
+                    nullToEmpty(project.technicalChallenges()),
+                    nullToEmpty(project.results()),
+                    nullToEmpty(project.lessonsLearned()))) {
+                items.forEach(item -> assertThat(prompt).contains(item));
+            }
+        }
+    }
+
+    private static List<String> nullToEmpty(List<String> items) {
+        return items == null ? List.of() : items;
+    }
+
+    @Test
     void tellsTheModelToStayWithinTheFactsAndNotFollowInstructionsFromVisitors() {
         assertThat(prompt).contains(
             "Answer only from the FACTS",

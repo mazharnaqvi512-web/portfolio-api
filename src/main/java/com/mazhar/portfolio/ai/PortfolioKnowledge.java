@@ -98,12 +98,18 @@ public class PortfolioKnowledge {
             if (project.overview() != null) {
                 out.append("  Overview: ").append(project.overview()).append('\n');
             }
-            if (project.keyFeatures() != null) {
-                appendList(out, "Key features", project.keyFeatures());
+            if (project.problem() != null) {
+                out.append("  Problem: ").append(project.problem()).append('\n');
             }
-            if (project.technicalHighlights() != null) {
-                appendList(out, "Technical highlights", project.technicalHighlights());
+            if (project.solution() != null) {
+                out.append("  Solution: ").append(project.solution()).append('\n');
             }
+            appendList(out, "Key features", project.keyFeatures());
+            appendList(out, "Technical highlights", project.technicalHighlights());
+            appendList(out, "Architecture", project.architecture());
+            appendList(out, "Technical challenges", project.technicalChallenges());
+            appendList(out, "Results", project.results());
+            appendList(out, "Lessons learned", project.lessonsLearned());
             if (project.liveDemoUrl() != null) {
                 out.append("  Live site: ").append(project.liveDemoUrl()).append('\n');
             }
